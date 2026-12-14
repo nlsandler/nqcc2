@@ -194,7 +194,7 @@ let rewrite_instruction (reaching_copies, i) =
         | UIntToDouble u2d -> UIntToDouble { u2d with src = replace u2d.src }
         | Truncate t -> Truncate { t with src = replace t.src }
         | Load l -> Load { l with src_ptr = replace l.src_ptr }
-        | Store s -> Store { s with src = replace s.src }
+        | Store s -> Store { src = replace s.src; dst_ptr = replace s.dst_ptr }
         | AddPtr ap ->
             AddPtr { ap with ptr = replace ap.ptr; index = replace ap.index }
         | CopyToOffset c2o -> CopyToOffset { c2o with src = replace c2o.src }
