@@ -236,9 +236,9 @@ let emit_instruction chan = function
         (show_operand Double src) (show_operand t dst)
   | Ret ->
       Printf.fprintf chan {|
-    movq %%rbp, %%rsp
-    popq %%rbp
-    ret
+\tmovq %%rbp, %%rsp
+\tpopq %%rbp
+\tret
 |}
   | Cdq (Double | Byte | ByteArray _) ->
       failwith "Internal error: can't apply cdq to a byte or non-integer type"
@@ -285,11 +285,10 @@ let emit_constant chan name alignment init =
           failwith "Internal error: found constant with bad alignment"
           [@coverage off]
   in
-  Printf.fprintf chan
-    {|
-    %s
-    %s %d
-  %s:
+  Printf.fprintf chan {|
+\t%s
+\t%s %d
+%s:
 |}
     constant_section_name align_directive alignment (show_local_label name);
   emit_init chan init;
@@ -302,12 +301,11 @@ let emit_tl chan = function
   | Function { name; global; instructions } ->
       let label = show_label name in
       emit_global_directive chan global label;
-      Printf.fprintf chan
-        {|
-    .text
+      Printf.fprintf chan {|
+\t.text
 %s:
-    pushq %%rbp
-    movq %%rsp, %%rbp
+\tpushq %%rbp
+\tmovq %%rsp, %%rbp
 |}
         label;
       List.iter (emit_instruction chan) instructions
@@ -316,10 +314,9 @@ let emit_tl chan = function
     when List.for_all Initializers.is_zero init ->
       let label = show_label name in
       emit_global_directive chan global label;
-      Printf.fprintf chan
-        {|
-    .bss
-    %s %d
+      Printf.fprintf chan {|
+\t.bss
+\t%s %d
 %s:
 |}
         align_directive alignment label;
@@ -328,8 +325,8 @@ let emit_tl chan = function
       let label = show_label name in
       emit_global_directive chan global label;
       Printf.fprintf chan {|
-  .data
-  %s %d
+\t.data
+\t%s %d
 %s:
 |} align_directive alignment
         label;
